@@ -127,8 +127,43 @@ export function createDemoGateway(db: Database, connection: ConnectionRow): Inst
     async sendDirectMessage() {
       return { externalId: demoId("message"), logId: null }
     },
-    async sendPrivateCommentReply() {
-      return { externalId: demoId("message"), logId: null, recipientId: null }
+    async sendPrivateCommentReply(commentId, text) {
+      const externalId = demoId("message")
+      // On Instagram a private reply opens a DM thread with the commenter. There is no Instagram
+      // here, so the simulated thread is created directly.
+      const [comment] = await db
+        .select()
+        .from(comments)
+        .where(and(eq(comments.connectionId, connection.id), eq(comments.externalId, commentId)))
+      if (comment?.contactId) {
+        const sentAt = new Date(Math.max(Date.now(), comment.publishedAt.getTime() + 1000))
+        const [conversation] = await db
+          .insert(conversations)
+          .values({
+            workspaceId: connection.workspaceId,
+            connectionId: connection.id,
+            externalId: `demo_conversation_${comment.authorUsername ?? comment.contactId}`,
+            contactId: comment.contactId,
+            lastMessageAt: sentAt,
+            lastMessagePreview: text.slice(0, 140),
+            handledBy: "ai",
+          })
+          .onConflictDoUpdate({
+            target: [conversations.connectionId, conversations.externalId],
+            set: { lastMessageAt: sentAt, lastMessagePreview: text.slice(0, 140) },
+          })
+          .returning()
+        await db.insert(messages).values({
+          workspaceId: connection.workspaceId,
+          conversationId: conversation.id,
+          externalId,
+          direction: "outbound",
+          senderType: "ai",
+          text,
+          sentAt,
+        })
+      }
+      return { externalId, logId: null, recipientId: comment?.authorExternalId ?? null }
     },
     async getConnectionStatus() {
       return { state: "active", reason: null }

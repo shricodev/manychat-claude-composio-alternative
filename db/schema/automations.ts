@@ -168,6 +168,8 @@ export type ActionStatus =
 export interface ActionTarget {
   /** Instagram comment id for comment actions. */
   commentExternalId?: string
+  /** Top-level comment a public reply is posted under (Instagram only threads one level deep). */
+  replyToExternalId?: string
   /** Instagram-scoped user id for DM replies. Bound by the server, never by the model. */
   recipientExternalId?: string
   conversationId?: string

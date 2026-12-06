@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import type { SandboxResult } from "@/lib/automations/sandbox"
+import { humanizeIntent } from "@/lib/format"
 import type { BuilderDraft } from "./types"
 
 const SAMPLES = {
@@ -105,7 +106,7 @@ export function TestPanel({ draft, disabledReason }: { draft: BuilderDraft; disa
             </div>
             {result.intent ? (
               <p className="text-xs text-muted-foreground">
-                Recognized as: <span className="text-foreground">{result.intent}</span>
+                Recognized as: <span className="text-foreground">{humanizeIntent(result.intent)}</span>
               </p>
             ) : null}
             {result.actions.map((action, index) => (

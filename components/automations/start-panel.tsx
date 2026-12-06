@@ -62,7 +62,7 @@ export function StartPanel({
           </p>
         ) : null}
         <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
-          <ul className="flex min-w-0 flex-1 flex-col gap-1" aria-label="Example instructions">
+          <ul className="flex min-w-0 flex-1 basis-full sm:basis-0 flex-col gap-1" aria-label="Example instructions">
             {EXAMPLE_INSTRUCTIONS.map((example) => (
               <li key={example}>
                 <button

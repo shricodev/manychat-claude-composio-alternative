@@ -32,3 +32,9 @@ export function clip(text: string | null | undefined, max: number): string {
   const value = (text ?? "").replace(/\s+/g, " ").trim()
   return value.length > max ? `${value.slice(0, max - 1).trimEnd()}…` : value
 }
+
+/** Turns an intent code such as `product_question` into words. */
+export function humanizeIntent(intent: string): string {
+  const words = intent.replace(/[_-]+/g, " ").trim()
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}

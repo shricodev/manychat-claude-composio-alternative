@@ -47,6 +47,7 @@ async function Editor({ params }: { params: PageProps<"/automations/[id]">["para
         variant="page"
         doneHref="/automations/:id"
         templateHrefBase="/automations/new?template="
+        defaultMode={automation.mode}
       />
       <p className="text-xs text-muted-foreground">
         Version {automation.version}. Earlier versions are kept so past activity still shows what ran.{" "}

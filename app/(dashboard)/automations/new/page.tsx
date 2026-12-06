@@ -11,13 +11,15 @@ export const metadata: Metadata = { title: "New automation" }
 const one = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined)
 
 async function Builder({ searchParams }: { searchParams: PageProps<"/automations/new">["searchParams"] }) {
-  const { db, workspace, connection } = await loadShell()
+  const { db, workspace, connection, settings } = await loadShell()
+  // Test-only is a sandbox mode, never a starting point for a real automation.
+  const newMode = settings.defaultMode === "auto" ? "auto" : "review"
   const params = await searchParams
   const options = await loadBuilderOptions(db, workspace.id)
   // A post id from the URL only counts if it is one of this workspace's posts.
   const selectedPostId = options.posts.find((post) => post.id === one(params.post))?.id ?? null
   const template = one(params.template)
-  const initial = template ? draftFromTemplate(template, selectedPostId) : null
+  const initial = template ? draftFromTemplate(template, selectedPostId, newMode) : null
   const instruction = one(params.instruction)?.slice(0, 1200) ?? null
   const postQuery = selectedPostId ? `post=${selectedPostId}&` : ""
   return (
@@ -34,6 +36,7 @@ async function Builder({ searchParams }: { searchParams: PageProps<"/automations
       variant="page"
       doneHref="/automations/:id"
       templateHrefBase={`/automations/new?${postQuery}template=`}
+      defaultMode={newMode}
     />
   )
 }

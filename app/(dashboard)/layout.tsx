@@ -6,7 +6,6 @@ import { AiStatus, type AiState } from "@/components/layout/ai-status"
 import { AppSidebar, InboxBadge } from "@/components/layout/app-sidebar"
 import { UserMenu } from "@/components/layout/user-menu"
 import { ThemeToggle } from "@/components/shared/theme-toggle"
-import { Separator } from "@/components/ui/separator"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { Skeleton } from "@/components/ui/skeleton"
 import { attentionCount } from "@/lib/inbox/queries"
@@ -67,12 +66,13 @@ async function DemoBanner() {
   return (
     <div
       role="note"
-      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b bg-muted/60 px-4 py-2 text-sm"
+      className="flex items-center justify-between gap-x-4 gap-y-2 border-b bg-muted/60 px-4 py-2 text-sm"
     >
       <p>
         <span className="font-medium">Demo mode.</span>{" "}
         <span className="text-muted-foreground">
-          This Instagram account is simulated. Nothing here is sent to Instagram.
+          <span className="hidden sm:inline">This Instagram account is simulated. </span>Nothing here is sent to
+          Instagram.
         </span>
       </p>
       <SimulateDialog posts={posts.map(({ id, caption, isReel }) => ({ id, caption, isReel }))} />
@@ -100,7 +100,7 @@ export default function DashboardLayout({ children }: LayoutProps<"/">) {
           </Suspense>
         }
       />
-      <SidebarInset className="min-w-0">
+      <SidebarInset className="h-svh min-w-0 overflow-hidden">
         <Suspense fallback={null}>
           <OnboardingGate />
         </Suspense>
@@ -109,7 +109,6 @@ export default function DashboardLayout({ children }: LayoutProps<"/">) {
         </Suspense>
         <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
           <SidebarTrigger aria-label="Toggle navigation" />
-          <Separator orientation="vertical" className="mr-1 h-4!" />
           <div className="ml-auto flex items-center gap-2">
             <Suspense fallback={<Skeleton className="h-7 w-44" />}>
               <Status />
@@ -117,7 +116,7 @@ export default function DashboardLayout({ children }: LayoutProps<"/">) {
             <ThemeToggle />
           </div>
         </header>
-        <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   )

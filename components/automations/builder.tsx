@@ -29,7 +29,7 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { withDeliveredResource, withResourceToggled } from "@/lib/automations/edit"
-import { automationDefinitionSchema, type MissingRequirement } from "@/lib/automations/schema"
+import { automationDefinitionSchema, type ExecutionMode, type MissingRequirement } from "@/lib/automations/schema"
 import { AddLinkForm, EditorFields } from "./editor-fields"
 import { PostPicker } from "./post-picker"
 import { StartPanel } from "./start-panel"
@@ -52,6 +52,8 @@ export interface BuilderProps {
   /** Where to go after the automation is saved or switched on. */
   doneHref: string
   templateHrefBase: string
+  /** The workspace's chosen starting mode for new automations. */
+  defaultMode: ExecutionMode
 }
 
 function MissingPanel({
@@ -74,9 +76,9 @@ function MissingPanel({
       <AlertTriangle aria-hidden />
       <AlertTitle>A few details are needed before this can be saved</AlertTitle>
       <AlertDescription>
-        <ul className="mt-2 grid gap-4">
+        <ul className="mt-2 grid grid-cols-1 gap-4">
           {missing.map((requirement) => (
-            <li key={requirement.key} className="grid gap-2">
+            <li key={requirement.key} className="grid grid-cols-1 gap-2">
               <p className="text-sm text-foreground">
                 <span className="font-medium">{requirement.label}.</span> {requirement.question}
               </p>
@@ -159,7 +161,7 @@ export function AutomationBuilder(props: BuilderProps) {
         instruction,
         templateKey: null,
         definition: result.data.definition,
-        mode: "review",
+        mode: props.defaultMode,
         priority: 0,
         missing: result.data.missing,
       })
@@ -288,7 +290,7 @@ export function AutomationBuilder(props: BuilderProps) {
   }
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       {props.variant === "page" ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Button asChild variant="ghost" size="sm" className="-ml-2">
@@ -369,8 +371,8 @@ export function AutomationBuilder(props: BuilderProps) {
         />
       ) : null}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="grid gap-6">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid grid-cols-1 gap-6">
           <SummaryCard draft={current} posts={props.posts} resources={resources} />
           <EditorFields
             key={current.id ?? "new"}
@@ -384,7 +386,7 @@ export function AutomationBuilder(props: BuilderProps) {
             }}
           />
         </div>
-        <div className="grid gap-4 lg:sticky lg:top-4">
+        <div className="grid grid-cols-1 gap-4 lg:sticky lg:top-4">
           <TestPanel draft={current} disabledReason={validation.success ? null : "Finish the settings to run a test."} />
           {props.activationNotices.length > 0 && status !== "active" ? (
             <Alert>

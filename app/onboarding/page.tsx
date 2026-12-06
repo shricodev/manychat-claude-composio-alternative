@@ -217,7 +217,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/onboarding"
   const options = await loadBuilderOptions(db, workspace.id)
   const template = one(params.template)
   const instruction = one(params.instruction)?.slice(0, 1200) ?? null
-  const initial = template ? draftFromTemplate(template, null) : null
+  const initial = template ? draftFromTemplate(template, null, "review") : null
   if (!initial && !instruction) redirect("/onboarding?step=automation")
   return (
     <div className="grid w-full max-w-5xl gap-6">
@@ -239,6 +239,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/onboarding"
         variant="onboarding"
         doneHref="/onboarding/finish"
         templateHrefBase="/onboarding?step=preview&template="
+        defaultMode="review"
       />
       <div>
         <Button asChild variant="ghost" size="sm">

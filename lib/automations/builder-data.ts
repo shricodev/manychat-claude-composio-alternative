@@ -5,6 +5,7 @@ import type { ConnectionRow, WorkspaceRow } from "@/db/types"
 import { listPostOptions } from "@/lib/instagram/media-queries"
 import { loadKnowledge } from "@/lib/knowledge/queries"
 import { templateRequirements } from "./edit"
+import type { ExecutionMode } from "./schema"
 import { checkActivation } from "./service"
 import { AUTOMATION_TEMPLATES, getTemplate } from "./templates"
 
@@ -28,7 +29,7 @@ export async function loadBuilderOptions(
 }
 
 /** A template opened in the editor: an ordinary unsaved draft plus what it still needs. */
-export function draftFromTemplate(key: string, selectedPostId: string | null): BuilderDraft | null {
+export function draftFromTemplate(key: string, selectedPostId: string | null, mode: ExecutionMode): BuilderDraft | null {
   const template = getTemplate(key)
   if (!template) return null
   const definition = structuredClone(template.definition)
@@ -42,7 +43,7 @@ export function draftFromTemplate(key: string, selectedPostId: string | null): B
     instruction: null,
     templateKey: template.key,
     definition,
-    mode: "review",
+    mode,
     priority: 0,
     missing: templateRequirements(template),
   }

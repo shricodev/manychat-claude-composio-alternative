@@ -1,3 +1,5 @@
+"use client"
+
 import { Clapperboard, ImageIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 

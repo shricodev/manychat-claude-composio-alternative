@@ -12,7 +12,11 @@ import {
   messages,
 } from "@/db/schema"
 import type { ActionType } from "@/lib/automations/schema"
-import { describePrivateReplyBlock, dmWindow, privateReplyEligibility } from "@/lib/instagram/eligibility"
+import {
+  describePrivateReplyBlock,
+  dmWindow,
+  privateReplyEligibility,
+} from "@/lib/instagram/eligibility"
 import { keywordsOf } from "@/lib/knowledge/retrieval"
 import { loadKnowledge } from "@/lib/knowledge/queries"
 
@@ -38,7 +42,9 @@ export interface ThreadList {
   hasMore: boolean
 }
 
-export function parseThreadKey(key: string | undefined | null): { kind: "dm" | "comment"; id: string } | null {
+export function parseThreadKey(
+  key: string | undefined | null
+): { kind: "dm" | "comment"; id: string } | null {
   if (!key) return null
   const match = /^([dc])-([0-9a-f-]{36})$/.exec(key)
   if (!match) return null
@@ -65,7 +71,10 @@ export async function listThreads(
     if (filter === "attention") where.push(eq(conversations.status, "needs_review"))
     if (filter === "unread") where.push(eq(conversations.unread, true))
     if (filter === "ai") where.push(eq(conversations.handledBy, "ai"))
-    if (pattern) where.push(or(ilike(contacts.username, pattern), ilike(conversations.lastMessagePreview, pattern))!)
+    if (pattern)
+      where.push(
+        or(ilike(contacts.username, pattern), ilike(conversations.lastMessagePreview, pattern))!
+      )
     const rows = await db
       .select({ conversation: conversations, username: contacts.username })
       .from(conversations)
@@ -102,7 +111,8 @@ export async function listThreads(
     if (filter === "attention") where.push(eq(comments.needsAttention, true))
     if (filter === "unread") where.push(eq(comments.unread, true))
     if (filter === "ai") where.push(eq(comments.handledBy, "ai"))
-    if (pattern) where.push(or(ilike(comments.authorUsername, pattern), ilike(comments.text, pattern))!)
+    if (pattern)
+      where.push(or(ilike(comments.authorUsername, pattern), ilike(comments.text, pattern))!)
     const rows = await db
       .select()
       .from(comments)
@@ -249,7 +259,10 @@ async function pendingDraftFor(
       and(
         eq(executions.workspaceId, workspaceId),
         eq(executions.status, "awaiting_approval"),
-        inArray(executions.eventId, events.map((event) => event.id))
+        inArray(
+          executions.eventId,
+          events.map((event) => event.id)
+        )
       )
     )
     .orderBy(desc(executions.createdAt))
@@ -259,7 +272,10 @@ async function pendingDraftFor(
     .select()
     .from(executionActions)
     .where(
-      and(eq(executionActions.executionId, execution.execution.id), eq(executionActions.status, "awaiting_approval"))
+      and(
+        eq(executionActions.executionId, execution.execution.id),
+        eq(executionActions.status, "awaiting_approval")
+      )
     )
     .orderBy(executionActions.sequence)
   if (actions.length === 0) return null
@@ -308,7 +324,11 @@ async function insightFor(
   }
 }
 
-async function knowledgeHints(db: Database, workspaceId: string, text: string | null): Promise<KnowledgeHint[]> {
+async function knowledgeHints(
+  db: Database,
+  workspaceId: string,
+  text: string | null
+): Promise<KnowledgeHint[]> {
   if (!text) return []
   const query = keywordsOf(text)
   if (query.size === 0) return []
@@ -367,9 +387,11 @@ export async function getThread(
       ? "Your Instagram connection needs attention before you can reply."
       : !recipientKnown
         ? "Instagram didn't share enough about this person to message them from here."
-        : !window.open
-          ? "Instagram only allows replies within 24 hours of their last message. You can still reply from the Instagram app."
-          : null
+        : conversation.lastInboundAt === null
+          ? "They haven't replied yet. After a private message, Instagram only allows more messages once the person writes back."
+          : !window.open
+            ? "Instagram only allows replies within 24 hours of their last message. You can still reply from the Instagram app."
+            : null
     return {
       kind: "dm",
       key,
@@ -395,7 +417,13 @@ export async function getThread(
     .from(comments)
     .leftJoin(media, eq(comments.mediaId, media.id))
     .leftJoin(contacts, eq(comments.contactId, contacts.id))
-    .where(and(eq(comments.id, parsed.id), eq(comments.workspaceId, workspaceId), eq(comments.isOwn, false)))
+    .where(
+      and(
+        eq(comments.id, parsed.id),
+        eq(comments.workspaceId, workspaceId),
+        eq(comments.isOwn, false)
+      )
+    )
   if (!row) return null
   const { comment, post, contact } = row
   const replyRows = await db
@@ -465,13 +493,21 @@ export async function attentionCount(db: Database, workspaceId: string): Promise
   const [dm] = await db
     .select({ id: conversations.id })
     .from(conversations)
-    .where(and(eq(conversations.workspaceId, workspaceId), eq(conversations.status, "needs_review")))
+    .where(
+      and(eq(conversations.workspaceId, workspaceId), eq(conversations.status, "needs_review"))
+    )
     .limit(100)
     .then((rows) => [rows.length])
   const [comment] = await db
     .select({ id: comments.id })
     .from(comments)
-    .where(and(eq(comments.workspaceId, workspaceId), eq(comments.needsAttention, true), eq(comments.isOwn, false)))
+    .where(
+      and(
+        eq(comments.workspaceId, workspaceId),
+        eq(comments.needsAttention, true),
+        eq(comments.isOwn, false)
+      )
+    )
     .limit(100)
     .then((rows) => [rows.length])
   return dm + comment

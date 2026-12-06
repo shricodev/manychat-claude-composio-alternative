@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="Plan your week in 20 minutes">
+<rect width="480" height="480" fill="#fffbeb"/>
+<rect x="32" y="32" width="416" height="416" rx="24" fill="#ffffff" stroke="#b45309" stroke-opacity="0.18"/>
+<rect x="56" y="60" width="44" height="44" rx="12" fill="#b45309"/>
+<path d="M70 76h16M70 84h16M70 92h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<text x="56" y="160" font-family="ui-sans-serif,system-ui,sans-serif" font-size="34" font-weight="700" fill="#0f172a">Plan your week</text>
+<text x="56" y="202" font-family="ui-sans-serif,system-ui,sans-serif" font-size="34" font-weight="700" fill="#b45309">in 20 minutes</text>
+<rect x="56" y="250" width="210" height="14" rx="7" fill="#b45309" opacity="0.4"/><rect x="56" y="288" width="150" height="14" rx="7" fill="#b45309" opacity="0.22"/><rect x="56" y="326" width="180" height="14" rx="7" fill="#b45309" opacity="0.22"/><rect x="56" y="364" width="120" height="14" rx="7" fill="#b45309" opacity="0.22"/>
+<text x="56" y="424" font-family="ui-sans-serif,system-ui,sans-serif" font-size="15" fill="#64748b">Demo post · simulated</text>
+</svg>

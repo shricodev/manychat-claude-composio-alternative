@@ -320,8 +320,8 @@ async function handleFailure(
     })
     return
   }
-  // A refusal is final for this automation run; the comment keeps a `failed` marker so no other
-  // automation tries again, while the owner can still send one by hand.
+  // A refusal is final: the comment keeps a `failed` marker, so neither another automation nor a
+  // retry attempts the single private reply Instagram allows again.
   await finish(deps, context, {
     status: "failed",
     errorCategory: failure.category,

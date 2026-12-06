@@ -41,7 +41,13 @@ async function Options({ searchParams }: { searchParams: PageProps<"/sign-in">["
           </p>
         </div>
       ) : null}
-      {!enabled.supabase && !enabled.demo ? (
+      {enabled.demoNeedsSecret ? (
+        <p className="text-sm text-muted-foreground">
+          Demo mode is switched on, but it stays unavailable until the application administrator sets
+          DEMO_SESSION_SECRET for this deployment.
+        </p>
+      ) : null}
+      {!enabled.supabase && !enabled.demo && !enabled.demoNeedsSecret ? (
         <p className="text-sm text-muted-foreground">
           Sign-in isn&apos;t configured for this deployment. The application administrator needs to add Supabase
           credentials, or enable demo mode.

@@ -70,7 +70,9 @@ export function features() {
     trigger: Boolean(e.TRIGGER_SECRET_KEY),
     metaWebhooks: Boolean(e.META_APP_SECRET && e.META_WEBHOOK_VERIFY_TOKEN),
     composioWebhooks: Boolean(e.COMPOSIO_WEBHOOK_SECRET),
-    demo: e.DEMO_MODE,
+    // Demo sessions are signed cookies, so a production deployment must supply its own secret.
+    demo: e.DEMO_MODE && (e.NODE_ENV !== "production" || Boolean(e.DEMO_SESSION_SECRET)),
+    demoNeedsSecret: e.DEMO_MODE && e.NODE_ENV === "production" && !e.DEMO_SESSION_SECRET,
   }
 }
 

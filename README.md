@@ -76,6 +76,7 @@ Open http://localhost:3000 and choose **Explore the demo**. It runs on an embedd
 ```bash
 pnpm db:migrate        # apply migrations to DATABASE_URL
 pnpm verify:instagram  # check the Instagram integration (read-only by default)
+pnpm verify:claude     # run sample comments and DMs through Claude (sends nothing)
 pnpm dev               # the app
 pnpm trigger:dev       # background sync and automation jobs
 ```
@@ -112,7 +113,7 @@ pnpm verify:instagram --write --reply-comment-id <id> --text "…"  # writes nee
 
 ## Limitations
 
-- **What has been verified live.** Against a real Creator account connected through Composio's managed Instagram login: reading the profile, posts, comments, conversations and messages, publishing a comment reply, and sending a private reply to a commenter. Replying inside a DM thread has not been confirmed yet. Claude calls, Supabase sign-in and the Trigger.dev jobs have not been exercised end to end. `pnpm verify:instagram` re-runs these checks on your own account.
+- **What has been verified live.** Against a real Creator account connected through Composio's managed Instagram login: reading the profile, posts, comments, conversations and messages, publishing a comment reply, sending a private reply to a commenter, and replying inside a DM thread. The Claude layer was run on the real model with `pnpm verify:claude`. Supabase sign-in, the in-app connect flow and the Trigger.dev jobs have not been exercised end to end yet.
 - **DMs received before connecting can't be answered.** Instagram only opens the 24-hour reply window for messages that arrive after the account is subscribed to message delivery. The app subscribes when the account connects; older messages are kept as history.
 - **Polling.** New activity is picked up every `INSTAGRAM_SYNC_INTERVAL_MINUTES` (default 5), so replies are not instant. Only recent posts and posts with automations are watched.
 - **Meta webhooks are optional and unverified.** `/api/webhooks/meta` verifies signatures and triggers an early sync, but Meta only delivers to Live apps with Advanced Access.

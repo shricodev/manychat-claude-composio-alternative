@@ -14,6 +14,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
     "verify:instagram": "tsx --env-file-if-exists=.env.local scripts/verify-instagram.ts",
+    "verify:claude": "tsx --env-file-if-exists=.env.local scripts/verify-claude.ts",
     "trigger:dev": "trigger dev",
     "trigger:deploy": "trigger deploy"
   },

@@ -142,6 +142,11 @@ export async function completeInstagramConnect(
       capabilities.readComments = await probe(() => gateway.getMediaComments(mediaId, { limit: 1 }))
     }
     capabilities.readMessages = await probe(() => gateway.listConversations({ limit: 1 }))
+    // If this fails the next sync tries again; until it succeeds no DM can be answered.
+    const messagingEnabledAt = await gateway.enableMessageDelivery().then(
+      () => new Date(),
+      () => null
+    )
 
     // Replace any earlier connection for this workspace now that the new one is proven.
     const previous = await db
@@ -169,6 +174,7 @@ export async function completeInstagramConnect(
         profilePictureUrl: profile.profilePictureUrl,
         accountType: profile.accountType,
         capabilities,
+        messagingEnabledAt,
       })
       .where(eq(instagramConnections.id, pending.id))
       .returning()

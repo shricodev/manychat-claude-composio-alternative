@@ -8,6 +8,7 @@
  *   pnpm verify:instagram --connect             # print a Composio connect link and wait
  *   pnpm verify:instagram --account ca_xxx      # use a specific connected account
  *   pnpm verify:instagram --write --reply-comment-id <id> --text "Thanks!"
+ *   pnpm verify:instagram --enable-messaging    # subscribe the account to message delivery (needed before DM replies)
  *   pnpm verify:instagram --write --dm-recipient-id <igsid> --text "Hello"
  *   pnpm verify:instagram --write --private-reply-comment-id <id> --text "Here you go"
  */
@@ -58,6 +59,7 @@ const { values: args } = parseArgs({
     account: { type: "string" },
     connect: { type: "boolean", default: false },
     write: { type: "boolean", default: false },
+    "enable-messaging": { type: "boolean", default: false },
     verbose: { type: "boolean", default: false },
     "reply-comment-id": { type: "string" },
     "dm-recipient-id": { type: "string" },
@@ -219,6 +221,20 @@ async function runReads(gateway: InstagramGateway) {
   }
 }
 
+async function runMessagingSetup(gateway: InstagramGateway) {
+  const name = "Subscribe the account to message delivery"
+  if (!args["enable-messaging"]) {
+    record(12, name, "skipped", "not run; needs --enable-messaging. Instagram only allows replies to DMs received after this is on")
+    return
+  }
+  try {
+    await gateway.enableMessageDelivery()
+    record(12, name, "pass", "enabled; DMs received from now on can be answered for 24 hours")
+  } catch (error) {
+    record(12, name, "fail", describeError(error))
+  }
+}
+
 async function runWrites(gateway: InstagramGateway) {
   const text = args.text
   const replyCommentId = args["reply-comment-id"]
@@ -310,6 +326,7 @@ async function main() {
     connectedAccountId: accountId,
   })
   await runReads(gateway)
+  await runMessagingSetup(gateway)
   await runWrites(gateway)
   printSummary()
 }

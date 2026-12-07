@@ -64,6 +64,22 @@ export async function syncConnection(deps: SyncDeps, connectionId: string): Prom
     return fail(deps, connection, error)
   }
 
+  if (!connection.messagingEnabledAt) {
+    try {
+      await gateway.enableMessageDelivery()
+      connection.messagingEnabledAt = now
+      await db
+        .update(instagramConnections)
+        .set({ messagingEnabledAt: now })
+        .where(eq(instagramConnections.id, connection.id))
+    } catch (error) {
+      const failure = toInstagramError(error, false)
+      if (failure.category === "expired_connection") return fail(deps, connection, error)
+      log.warn("sync.message_delivery_not_enabled", { connectionId: connection.id, category: failure.category, composioLogId: failure.logId })
+      problems.push("Replying to direct messages isn't switched on for this account yet. ManyChat <> Composio will try again on the next sync.")
+    }
+  }
+
   let mediaRows: MediaRow[] = []
   let changed = new Set<string>()
   try {

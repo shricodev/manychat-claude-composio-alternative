@@ -232,7 +232,9 @@ export async function ingestMessages(
       .onConflictDoNothing()
       .returning({ id: messages.id })
     if (!inserted) continue
-    if (!lastInboundAt || message.createdTime > lastInboundAt) lastInboundAt = message.createdTime
+    if (opensReplyWindow(connection, message.createdTime) && (!lastInboundAt || message.createdTime > lastInboundAt)) {
+      lastInboundAt = message.createdTime
+    }
     if (!ctx.createEvents) continue
     unread = true
     const [event] = await db
@@ -342,4 +344,13 @@ async function linkAppSentMessage(
     sentAt: message.createdTime,
   })
   return true
+}
+
+/**
+ * Instagram only lets the account answer a DM that arrived after it was subscribed to message
+ * delivery, so earlier messages are stored as history without opening a reply window.
+ */
+function opensReplyWindow(connection: IngestContext["connection"], sentAt: Date): boolean {
+  if (connection.provider === "demo") return true
+  return connection.messagingEnabledAt !== null && sentAt.getTime() >= connection.messagingEnabledAt.getTime()
 }

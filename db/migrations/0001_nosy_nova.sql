@@ -1,0 +1,1 @@
+ALTER TABLE "instagram_connections" ADD COLUMN "messaging_enabled_at" timestamp with time zone;

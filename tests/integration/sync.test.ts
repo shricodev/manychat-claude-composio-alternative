@@ -1,9 +1,10 @@
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { comments, incomingEvents, instagramConnections } from "@/db/schema"
+import { comments, conversations, incomingEvents, instagramConnections } from "@/db/schema"
 import { InstagramError } from "@/lib/instagram/errors"
 import { syncConnection, type SyncDeps } from "@/lib/instagram/sync"
-import type { IgComment, IgMedia } from "@/lib/instagram/types"
+import { dmWindow } from "@/lib/instagram/eligibility"
+import type { IgComment, IgMedia, IgMessage } from "@/lib/instagram/types"
 import { FakeGateway, T0, createWorld, type World } from "../helpers/world"
 
 const post: IgMedia = {
@@ -41,6 +42,36 @@ class ReadGateway extends FakeGateway {
     return { items: [{ ...post, commentsCount: this.feed.length }], nextCursor: null }
   }
   getMediaComments = async () => ({ items: this.feed, nextCursor: null })
+  dms: IgMessage[] = []
+  listConversations = async () => ({
+    items:
+      this.dms.length === 0
+        ? []
+        : [
+            {
+              id: "thread_1",
+              updatedTime: this.dms[0].createdTime,
+              participants: [
+                { id: "17840000000000001", username: "studio" },
+                { id: "igsid_alex", username: "alex" },
+              ],
+            },
+          ],
+    nextCursor: null,
+  })
+  getConversationMessages = async () => ({ items: this.dms, nextCursor: null })
+}
+
+function dm(id: string, sentAt: Date): IgMessage {
+  return {
+    id,
+    createdTime: sentAt,
+    text: "Do you ship to Canada?",
+    fromId: "igsid_alex",
+    fromUsername: "alex",
+    toIds: ["17840000000000001"],
+    hasAttachments: false,
+  }
 }
 
 let world: World
@@ -107,5 +138,22 @@ describe("syncConnection", () => {
     expect(result.status).toBe("failed")
     expect((await world.connection()).status).toBe("expired")
     expect(await world.activityTitles()).toContain("Automations are on hold because the Instagram connection needs attention")
+  })
+
+  it("only opens the reply window for DMs that arrive after message delivery is switched on", async () => {
+    gateway.dms = [dm("m_before", new Date(T0.getTime() - 10 * 60_000))]
+    await syncConnection(deps, world.connectionId)
+
+    expect(gateway.messageDeliveryEnabled).toBe(1)
+    const [before] = await world.db.select().from(conversations)
+    expect(dmWindow(before.lastInboundAt, world.clock.now).open).toBe(false)
+
+    world.clock.now = new Date(T0.getTime() + 5 * 60_000)
+    gateway.dms = [dm("m_after", new Date(T0.getTime() + 60_000)), ...gateway.dms]
+    await syncConnection(deps, world.connectionId)
+
+    expect(gateway.messageDeliveryEnabled).toBe(1)
+    const [after] = await world.db.select().from(conversations)
+    expect(dmWindow(after.lastInboundAt, world.clock.now).open).toBe(true)
   })
 })

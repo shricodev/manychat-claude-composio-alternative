@@ -165,6 +165,7 @@ export function createDemoGateway(db: Database, connection: ConnectionRow): Inst
       }
       return { externalId, logId: null, recipientId: comment?.authorExternalId ?? null }
     },
+    async enableMessageDelivery() {},
     async getConnectionStatus() {
       return { state: "active", reason: null }
     },

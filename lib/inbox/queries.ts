@@ -388,7 +388,9 @@ export async function getThread(
       : !recipientKnown
         ? "Instagram didn't share enough about this person to message them from here."
         : conversation.lastInboundAt === null
-          ? "They haven't replied yet. After a private message, Instagram only allows more messages once the person writes back."
+          ? lastInbound
+            ? "This message arrived before replies were switched on for your account, so Instagram won't allow an answer from here. You can reply once they write again."
+            : "They haven't replied yet. After a private message, Instagram only allows more messages once the person writes back."
           : !window.open
             ? "Instagram only allows replies within 24 hours of their last message. You can still reply from the Instagram app."
             : null

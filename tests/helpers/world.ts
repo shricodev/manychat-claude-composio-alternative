@@ -60,6 +60,8 @@ export class FakeGateway implements InstagramGateway {
   getProfile = async () => {
     throw new Error("not used")
   }
+  messageDeliveryEnabled = 0
+  enableMessageDelivery = async () => void (this.messageDeliveryEnabled += 1)
   listMedia: InstagramGateway["listMedia"] = async () => ({ items: [], nextCursor: null })
   getMediaComments: InstagramGateway["getMediaComments"] = async () => ({ items: [], nextCursor: null })
   getCommentReplies = async () => ({
@@ -76,8 +78,8 @@ export class FakeGateway implements InstagramGateway {
     })),
     nextCursor: null,
   })
-  listConversations = async () => ({ items: [], nextCursor: null })
-  getConversationMessages = async () => ({ items: [], nextCursor: null })
+  listConversations: InstagramGateway["listConversations"] = async () => ({ items: [], nextCursor: null })
+  getConversationMessages: InstagramGateway["getConversationMessages"] = async () => ({ items: [], nextCursor: null })
   getConnectionStatus = async () => ({ state: "active" as const, reason: null })
 }
 

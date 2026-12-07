@@ -110,5 +110,7 @@ export interface InstagramGateway {
   getConversationMessages(conversationId: string, options?: PageOptions): Promise<Page<IgMessage>>
   sendDirectMessage(recipientId: string, text: string): Promise<WriteResult>
   sendPrivateCommentReply(commentId: string, text: string): Promise<PrivateReplyResult>
+  /** Turns on message delivery for the account, which Instagram requires before DMs can be answered. */
+  enableMessageDelivery(): Promise<void>
   getConnectionStatus(): Promise<ConnectionStatus>
 }

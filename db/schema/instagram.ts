@@ -46,6 +46,8 @@ export const instagramConnections = pgTable(
     capabilities: jsonb("capabilities").$type<Capabilities>().notNull().default({} as Capabilities),
     /** Activation boundary: nothing seen before this moment is ever treated as a new interaction. */
     initialSyncCompletedAt: timestamp("initial_sync_completed_at", { withTimezone: true }),
+    /** When the account was subscribed to message delivery. Only DMs received after this open a reply window. */
+    messagingEnabledAt: timestamp("messaging_enabled_at", { withTimezone: true }),
     lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
     lastSyncError: text("last_sync_error"),
     syncRequestedAt: timestamp("sync_requested_at", { withTimezone: true }),

@@ -8,6 +8,7 @@ import { listInstagramMedia } from "./media"
 import { getConversationMessages, listConversations, sendDirectMessage } from "./messages"
 import { sendPrivateCommentReply } from "./private-replies"
 import { getInstagramProfile } from "./profile"
+import { enableMessageDelivery } from "./subscriptions"
 
 /** Live Instagram access for one connected account, entirely through Composio. */
 export function createComposioInstagramGateway(
@@ -27,6 +28,7 @@ export function createComposioInstagramGateway(
       getConversationMessages(executor, conversationId, options),
     sendDirectMessage: (recipientId, text) => sendDirectMessage(executor, recipientId, text),
     sendPrivateCommentReply: (commentId, text) => sendPrivateCommentReply(executor, commentId, text),
+    enableMessageDelivery: () => enableMessageDelivery(executor),
     async getConnectionStatus() {
       const account = await getConnectedAccount(client, target.connectedAccountId)
       return { state: account.state, reason: account.reason }

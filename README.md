@@ -97,7 +97,7 @@ Deploy the Next.js app (for example on Vercel) and the Trigger.dev tasks separat
 ## Instagram setup
 
 - **Account type.** Instagram's API only serves Business and Creator accounts. Switching is free in the Instagram app. Personal accounts are detected and refused with an explanation.
-- **Composio-managed login.** Works with no Meta setup, but Composio's shared app may not carry the comment and messaging permissions.
+- **Composio-managed login.** Works with no Meta setup. In our test it allowed reading, comment replies and private replies; permissions can differ per account, so check Settings after connecting.
 - **Your own Meta app.** Create a Meta app with the Instagram product (Instagram Login), request `instagram_business_basic`, `instagram_business_manage_comments` and `instagram_business_manage_messages`, create an Instagram auth config in Composio with the app's ID and secret, and set its id as `COMPOSIO_INSTAGRAM_AUTH_CONFIG_ID`. In development mode this works for accounts added as testers of the app.
 - **App Review.** Serving Instagram accounts you don't own requires Meta App Review and Advanced Access for those permissions. Deploying this repository does not grant them.
 - **Capabilities are checked separately.** A connection existing doesn't mean sending works. Settings shows each capability as working, not confirmed yet, or missing. Comment-to-DM stays in review mode until one private reply has succeeded for the account.
@@ -112,7 +112,8 @@ pnpm verify:instagram --write --reply-comment-id <id> --text "…"  # writes nee
 
 ## Limitations
 
-- **Not verified live yet.** The integration is built against Composio's published tool schemas and Meta's documentation, and tested with Composio mocked at the SDK boundary. Reading the profile, posts, comments and conversations, replying to comments, sending DMs and sending private replies have not yet been run against a real Instagram account. `pnpm verify:instagram` exists to do exactly that.
+- **What has been verified live.** Against a real Creator account connected through Composio's managed Instagram login: reading the profile, posts, comments, conversations and messages, publishing a comment reply, and sending a private reply to a commenter. Replying inside a DM thread has not been confirmed yet. Claude calls, Supabase sign-in and the Trigger.dev jobs have not been exercised end to end. `pnpm verify:instagram` re-runs these checks on your own account.
+- **DMs received before connecting can't be answered.** Instagram only opens the 24-hour reply window for messages that arrive after the account is subscribed to message delivery. The app subscribes when the account connects; older messages are kept as history.
 - **Polling.** New activity is picked up every `INSTAGRAM_SYNC_INTERVAL_MINUTES` (default 5), so replies are not instant. Only recent posts and posts with automations are watched.
 - **Meta webhooks are optional and unverified.** `/api/webhooks/meta` verifies signatures and triggers an early sync, but Meta only delivers to Live apps with Advanced Access.
 - **Messaging windows.** DMs can only be answered within 24 hours of the person's last message. The app never uses message tags to get around this.

@@ -78,9 +78,6 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@playwright/test':
-        specifier: ^1.65.2
-        version: 1.65.2
       '@tailwindcss/turbopack':
         specifier: 4.3.3
         version: 4.3.3
@@ -6815,6 +6812,7 @@ snapshots:
   '@playwright/test@1.65.2':
     dependencies:
       playwright: 1.65.2
+    optional: true
 
   '@posthog/core@1.29.13':
     dependencies:
@@ -10253,11 +10251,13 @@ snapshots:
     dependencies:
       find-up: 3.0.0
 
-  playwright-core@1.65.2: {}
+  playwright-core@1.65.2:
+    optional: true
 
   playwright@1.65.2:
     dependencies:
       playwright-core: 1.65.2
+    optional: true
 
   possible-typed-array-names@1.1.0: {}
 

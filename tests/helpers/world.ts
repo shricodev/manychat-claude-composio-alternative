@@ -60,8 +60,8 @@ export class FakeGateway implements InstagramGateway {
   getProfile = async () => {
     throw new Error("not used")
   }
-  listMedia = async () => ({ items: [], nextCursor: null })
-  getMediaComments = async () => ({ items: [], nextCursor: null })
+  listMedia: InstagramGateway["listMedia"] = async () => ({ items: [], nextCursor: null })
+  getMediaComments: InstagramGateway["getMediaComments"] = async () => ({ items: [], nextCursor: null })
   getCommentReplies = async () => ({
     items: this.threadReplies.map((reply) => ({
       id: reply.id,

@@ -44,5 +44,3 @@ next-env.d.ts
 # local data and tooling
 /.data/
 /.trigger/
-/playwright-report/
-/test-results/

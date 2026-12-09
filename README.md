@@ -88,7 +88,7 @@ pnpm trigger:dev       # background sync and automation jobs
 | `COMPOSIO_API_KEY` | Connecting and using Instagram |
 | `COMPOSIO_INSTAGRAM_AUTH_CONFIG_ID` | Optional: your own Meta app (see below) |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Claude (defaults to `claude-sonnet-5-5`) |
-| `TRIGGER_SECRET_KEY`, `TRIGGER_PROJECT_REF` | Background jobs |
+| `TRIGGER_SECRET_KEY`, `TRIGGER_PROJECT_REF` | Background jobs. The ref is the `proj_...` value from the Trigger.dev project settings, not the project name |
 | `DEMO_SESSION_SECRET` | Demo mode in production |
 
 Other commands: `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm build`, `pnpm trigger:deploy`.
@@ -113,7 +113,7 @@ pnpm verify:instagram --write --reply-comment-id <id> --text "…"  # writes nee
 
 ## Limitations
 
-- **What has been verified live.** Against a real Creator account connected through Composio's managed Instagram login: reading the profile, posts, comments, conversations and messages, publishing a comment reply, sending a private reply to a commenter, and replying inside a DM thread. The Claude layer was run on the real model with `pnpm verify:claude`. Supabase sign-in, the in-app connect flow and the Trigger.dev jobs have not been exercised end to end yet.
+- **What has been verified live.** Against a real Creator account connected through Composio's managed Instagram login: reading the profile, posts, comments, conversations and messages, publishing a comment reply, sending a private reply to a commenter, and replying inside a DM thread. The Claude layer was run on the real model with `pnpm verify:claude`. The app itself was then run end to end with `pnpm dev` and `pnpm trigger:dev`: sign-in, connecting Instagram in the app, the scheduled sync picking up a new comment and DM, Claude drafting a comment-to-DM reply, approving it in the Inbox (private reply, then the public reply), a manual reply from the Inbox, and a DM the knowledge didn't cover being handed to the owner. Not exercised yet: a reply sent in automatic mode with no approval, and the jobs deployed with `pnpm trigger:deploy`.
 - **DMs received before connecting can't be answered.** Instagram only opens the 24-hour reply window for messages that arrive after the account is subscribed to message delivery. The app subscribes when the account connects; older messages are kept as history.
 - **Polling.** New activity is picked up every `INSTAGRAM_SYNC_INTERVAL_MINUTES` (default 5), so replies are not instant. Only recent posts and posts with automations are watched.
 - **Meta webhooks are optional and unverified.** `/api/webhooks/meta` verifies signatures and triggers an early sync, but Meta only delivers to Live apps with Advanced Access.

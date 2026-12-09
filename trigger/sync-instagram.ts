@@ -15,6 +15,8 @@ export const syncInstagramConnection = task({
 /** Instagram has no Composio triggers, so new comments and DMs are found by polling. */
 export const syncInstagram = schedules.task({
   id: TASK_IDS.syncAll,
-  cron: `*/${interval} * * * *`,
+  // Without an explicit window Trigger.dev spreads each run across its default one (60 minutes),
+  // which would make a 5-minute sync arrive up to an hour late.
+  cron: { pattern: `*/${interval} * * * *`, window: "0m" },
   run: async () => ({ connections: await handleSyncAll() }),
 })
